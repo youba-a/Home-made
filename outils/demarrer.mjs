@@ -1,11 +1,21 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const php = 'C:\\php83\\php.exe'
+const windows = process.platform === 'win32'
+const windowsPhp = 'C:\\php83\\php.exe'
+const php = process.env.PHP_BINARY || (windows && existsSync(windowsPhp) ? windowsPhp : 'php')
+const phpConfig = path.join(root, '.local/php')
+const phpEnv = windows && existsSync(path.join(phpConfig, 'php.ini'))
+    ? {
+        ...process.env,
+        PHPRC: phpConfig,
+        PHP_INI_SCAN_DIR: path.join(phpConfig, 'conf.d'),
+    }
+    : process.env
 const vite = path.join(root, 'frontend/node_modules/vite/bin/vite.js')
 const router = path.join(
     root,
@@ -65,11 +75,16 @@ function start(command, args, cwd, env = process.env) {
 process.on('SIGINT', () => stop())
 process.on('SIGTERM', () => stop())
 
-if (![php, vite, router].every(existsSync)) {
-    console.error('Outils ou dépendances manquants. Consulte ENVIRONNEMENT.md.')
+if (spawnSync(php, ['-v'], { env: phpEnv, stdio: 'ignore', windowsHide: true }).status !== 0) {
+    console.error('PHP est introuvable ou ne démarre pas. Vérifie php -v ou PHP_BINARY.')
+    process.exitCode = 1
+} else if (!existsSync(vite) || !existsSync(router)) {
+    console.error('Installe les dépendances avec npm ci dans frontend et composer install dans backend.')
     process.exitCode = 1
 } else if (!(await listening(3306))) {
-    console.error('Démarre MySQL dans WampServer, puis relance cette commande.')
+    console.error(windows
+        ? 'Démarre MySQL dans WampServer, puis relance cette commande.'
+        : 'Démarre MySQL sur le port 3306, puis relance cette commande.')
     process.exitCode = 1
 } else {
     if (!(await listening(8000))) {
@@ -90,11 +105,7 @@ if (![php, vite, router].every(existsSync)) {
                 router,
             ],
             path.join(root, 'backend/public'),
-            {
-                ...process.env,
-                PHPRC: path.join(root, '.local/php'),
-                PHP_INI_SCAN_DIR: path.join(root, '.local/php/conf.d'),
-            },
+            phpEnv,
         )
     } else
         console.log(

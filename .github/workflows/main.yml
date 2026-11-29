@@ -10,5 +10,51 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Récupérer le code Home Made
+        uses: actions/checkout@v4
+
+      - name: Préparer PHP et Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Installer les dépendances Laravel
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Préparer la configuration Laravel
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Exécuter les tests Laravel
+        working-directory: backend
+        run: php artisan test --compact
+
+      - name: Préparer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Installer les dépendances React
+        working-directory: frontend
+        run: npm ci
+
+      - name: Vérifier le code React
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Exécuter les tests React
+        working-directory: frontend
+        run: npm test
+
+      - name: Construire React
+        working-directory: frontend
+        run: npm run build
+
       - name: Afficher un message
         run: echo "Bienvenue dans la CI de Home Made"

@@ -1,5 +1,6 @@
 -- Home Made : 18 annonces fictives, 3 vendeurs, 3 zones et 8 offres actives de repas.
--- À exécuter après home_made.sql ; les lignes existantes sont conservées.
+-- Appliquer d’abord toutes les migrations Laravel avec php artisan migrate.
+-- Pour charger la démo, lancer php artisan db:seed depuis backend.
 -- Images : visuels de démonstration générés par IA, dans storage/app/public/produits.
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET SESSION time_zone = '+00:00';

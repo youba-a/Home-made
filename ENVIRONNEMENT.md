@@ -1,6 +1,24 @@
 ﻿# Home Made : lancer et comprendre le projet
 
-## Démarrer sur ce PC
+## Démarrer sur macOS
+
+Une fois MySQL démarré, ouvre un terminal à la racine du projet et lance :
+
+```sh
+node outils/demarrer.mjs
+```
+
+Ouvre ensuite http://127.0.0.1:5173/. Garde le terminal ouvert et utilise
+`Ctrl+C` pour arrêter les serveurs. Sur Mac, le lanceur utilise le PHP du
+terminal. Tu peux choisir un autre exécutable avec `PHP_BINARY`.
+
+Pour une nouvelle installation, exécute `npm ci` dans `frontend` et
+`composer install` dans `backend`. Dans `backend`, copie `.env.example`
+vers `.env` si ce fichier n’existe pas, puis lance `php artisan key:generate`.
+Crée la base MySQL `home_made_db`, renseigne les identifiants locaux dans
+`.env` et suis les étapes de la section Base de données.
+
+## Démarrer sur Windows
 
 1. Démarrer MySQL dans WampServer (port 3306).
 2. Ouvrir un terminal dans le dossier `home made`.
@@ -25,7 +43,7 @@ php --ini
 
 Le site React utilise le port 5173 ; Laravel fournit l’API et les photos sur le port 8000. Wamp fournit MySQL ; Apache n’est pas nécessaire pour ces deux serveurs de développement.
 
-Le lanceur utilise la configuration locale `.local/php/php.ini` et réserve `backend/storage/app/private/uploads-tmp` aux fichiers envoyés. Il conserve les serveurs qui occupent déjà les ports 8000 ou 5173.
+Sur Windows, le lanceur utilise `.local/php/php.ini` si ce fichier existe. Sur les deux systèmes, il réserve `backend/storage/app/private/uploads-tmp` aux fichiers envoyés et conserve les serveurs qui occupent déjà les ports 8000 ou 5173.
 
 ## Organisation actuelle
 
