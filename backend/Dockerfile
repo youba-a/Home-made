@@ -12,9 +12,10 @@ COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/html
 
 COPY . .
-RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache \
-    && ln -s /var/www/html/storage/app/public public/storage
+    && ln -sfn /var/www/html/storage/app/public public/storage
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
