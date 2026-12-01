@@ -1,0 +1,71 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: home_made_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-home_made_db}
+      MYSQL_USER: ${MYSQL_USER:-hm_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  catalogue:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: home_made_catalogue
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:80"
+    volumes:
+      - app_storage:/var/www/html/storage/app/public
+      - app_sessions:/var/www/html/storage/framework/sessions
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: home_made_frontend
+    restart: unless-stopped
+    depends_on:
+      - catalogue
+    ports:
+      - "5173:80"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: home_made_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${MYSQL_USER:-hm_user}
+      PMA_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD in .env}
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  app_storage:
+  app_sessions:

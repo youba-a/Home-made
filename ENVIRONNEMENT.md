@@ -1,6 +1,27 @@
-﻿# Home Made : lancer et comprendre le projet
+# Home Made : lancer et comprendre le projet
 
-## Démarrer sur macOS
+## Démarrer avec Docker (recommandé)
+
+Une fois Docker Desktop démarré, depuis la racine du projet :
+
+```sh
+docker compose up -d
+```
+
+Services démarrés :
+- `frontend` (Nginx + build React) : http://localhost:5173 — relaie `/api/` et `/storage/` vers `catalogue`.
+- `catalogue` (Apache + PHP 8.3 + Laravel) : http://localhost:8000.
+- `db` (MySQL 8.0) : port `3306`, données conservées dans le volume `db_data`.
+- `phpmyadmin` : http://localhost:8080, connecté au service `db`.
+
+Première installation sur un nouveau poste :
+1. Copier `.env.example` vers `.env` à la racine et renseigner les mots de passe MySQL.
+2. Copier `backend/.env.example` vers `backend/.env` avec `DB_HOST=db` et les mêmes identifiants MySQL.
+3. Lancer `docker compose up -d --build`, puis `docker compose exec catalogue php artisan key:generate`, `migrate` et `db:seed`.
+
+Pour arrêter sans perdre la base ni les photos : `docker compose stop` (ne jamais lancer `docker compose down -v`). Après modification du code React ou Laravel, reconstruire avec `docker compose up -d --build`.
+
+## Démarrer sur macOS (sans Docker)
 
 Une fois MySQL démarré, ouvre un terminal à la racine du projet et lance :
 

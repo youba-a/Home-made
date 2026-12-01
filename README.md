@@ -30,7 +30,35 @@ En local, React appelle les routes `/api/v1` via le proxy Vite. Laravel valide l
 - **API et bases de données** avec des routes REST, une authentification par session, des migrations, des relations et des transactions.
 - **Git et organisation inspirée d’Agile/Scrum** avec le suivi des changements dans Git, la priorisation des fonctionnalités restantes et une progression par incréments.
 
-## Installation locale
+## Démarrage avec Docker
+
+Prérequis : Docker Desktop en cours d’exécution.
+
+1. Préparer les fichiers d’environnement locaux (ignorés par Git) :
+   - Copier `.env.example` vers `.env` à la racine du projet et définir les identifiants MySQL (`MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`).
+   - Copier `backend/.env.example` vers `backend/.env`, définir `DB_HOST=db` avec les mêmes identifiants MySQL, puis générer `APP_KEY`.
+2. Démarrer l’ensemble des conteneurs depuis la racine du projet :
+
+```bash
+docker compose up -d --build
+```
+
+3. Lors d’une première installation (base vide), lancer les migrations et les données de démonstration :
+
+```bash
+docker compose exec catalogue php artisan key:generate
+docker compose exec catalogue php artisan migrate
+docker compose exec catalogue php artisan db:seed
+```
+
+Adresses locales Docker :
+- Application React (via Nginx) : http://localhost:5173
+- API Laravel : http://localhost:8000
+- phpMyAdmin : http://localhost:8080
+
+Commandes utiles : `docker compose ps` (état), `docker compose stop` (arrêt sans perte de données), `docker compose up -d` (redémarrage). Ne pas utiliser `docker compose down -v`, qui supprime les volumes MySQL et les photos.
+
+## Installation locale (sans Docker)
 
 Prérequis : PHP 8.3 ou plus avec les extensions du projet, dont PDO MySQL, Fileinfo et GD, ainsi que Composer, Node.js 22.12 ou plus, npm et MySQL en cours d’exécution. L’extension PDO SQLite est utilisée par les tests.
 
@@ -71,4 +99,4 @@ Ouvrir [Home Made en local](http://127.0.0.1:5173). Les détails du démarrage s
 1. Mettre en place le service Laravel **Commandes**.
 2. Développer l’achat simulé, les propositions de prix et les vérifications de stock.
 3. Brancher **Mes achats** et **Mes ventes** sur les commandes réelles du projet.
-4. Préparer la conteneurisation Docker et le déploiement.
+4. Préparer le déploiement en ligne de l’environnement Docker.

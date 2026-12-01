@@ -7,7 +7,11 @@ export default defineConfig(({ mode }) => {
   const proxy = {
     '/api': {
       target: env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
-      changeOrigin: true,
+      changeOrigin: false,
+    },
+    '/storage': {
+      target: env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
+      changeOrigin: false,
     },
   }
 
