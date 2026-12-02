@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(CommuneSeeder::class);
-        DB::unprepared(file_get_contents(database_path('donnees_demo.sql')));
+        $sql = preg_replace('/^\s*USE\s+home_made_db\s*;\s*$/mi', '', file_get_contents(database_path('donnees_demo.sql')));
+        DB::unprepared($sql);
     }
 }

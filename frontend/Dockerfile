@@ -8,6 +8,8 @@ RUN npm run build
 
 # Stage 2: serve with Nginx
 FROM nginx:alpine
+ENV BACKEND_URL=http://catalogue
+ENV NGINX_ENVSUBST_FILTER=^BACKEND_
 COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 80

@@ -11,4 +11,7 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/app/private/*
 storage/app/public/*
+!storage/app/public/produits/
+storage/app/public/produits/*
+!storage/app/public/produits/demo-*.jpg
 public/storage
