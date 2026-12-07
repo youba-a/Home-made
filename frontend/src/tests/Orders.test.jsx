@@ -11,6 +11,7 @@ vi.mock('../api/annonces', () => ({
 }))
 
 vi.mock('../api/commandes', () => ({
+  cancelOffer: vi.fn(),
   createOrder: vi.fn(),
   decideOffer: vi.fn(),
   getPurchases: vi.fn(),
@@ -155,4 +156,30 @@ it('regroupe les propositions par produit sur une seule carte et ouvre son histo
   ).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Accepter' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Refuser' })).toBeTruthy()
+})
+
+it('permet à l’acheteur de commander ou d’annuler une proposition acceptée', async () => {
+  getReceivedOffers.mockResolvedValueOnce([])
+  getSentOffers.mockResolvedValueOnce([
+    { id: 15, annonce_id: 4, montant: '19.00', statut: 'ACCEPTEE' },
+  ])
+  getAnnonce.mockResolvedValueOnce({
+    id: 4,
+    type: 'OBJET',
+    titre: 'Tasse en grès',
+    categorie: 'Vaisselle',
+    prix: '25.00',
+    image_url: '/storage/produits/demo-vase.jpg',
+    commune: 'Namur',
+  })
+
+  const user = userEvent.setup()
+  render(<ProposalsPanel />)
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Voir les propositions pour Tasse en grès' }),
+  )
+
+  expect(screen.getByRole('button', { name: /Commander à 19/ })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Annuler' })).toBeTruthy()
 })

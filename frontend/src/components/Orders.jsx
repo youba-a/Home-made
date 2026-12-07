@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getAnnonce } from '../api/annonces'
 import {
+  cancelOffer,
   createOrder,
   decideOffer,
   getPurchases,
@@ -359,6 +360,7 @@ function ProposalDialog({
   error,
   onDecide,
   onPay,
+  onCancel,
   onClose,
 }) {
   const dialogRef = useRef(null)
@@ -465,18 +467,31 @@ function ProposalDialog({
                         </button>
                       </div>
                     )}
-                    {selection.role === 'envoyee' && offer.statut === 'ACCEPTEE' && (
-                      <button
-                        className="button button-primary"
-                        type="button"
-                        disabled={busyId !== null}
-                        onClick={() => onPay(offer)}
-                      >
-                        {busyId === offer.id
-                          ? 'Validation…'
-                          : `Commander à ${formatPrice(offer.montant)}`}
-                      </button>
-                    )}
+                    {selection.role === 'envoyee' &&
+                      (offer.statut === 'EN_ATTENTE' || offer.statut === 'ACCEPTEE') && (
+                        <div className="order-actions">
+                          {offer.statut === 'ACCEPTEE' && (
+                            <button
+                              className="button button-primary"
+                              type="button"
+                              disabled={busyId !== null}
+                              onClick={() => onPay(offer)}
+                            >
+                              {busyId === offer.id
+                                ? 'Validation…'
+                                : `Commander à ${formatPrice(offer.montant)}`}
+                            </button>
+                          )}
+                          <button
+                            className="button button-secondary"
+                            type="button"
+                            disabled={busyId !== null}
+                            onClick={() => onCancel(offer)}
+                          >
+                            Annuler
+                          </button>
+                        </div>
+                      )}
                   </li>
                 ))}
               </ul>
@@ -685,6 +700,20 @@ export function ProposalsPanel({ onOrderCreated }) {
     }
   }
 
+  async function cancel(offer) {
+    if (busyId !== null) return
+    setBusyId(offer.id)
+    setError('')
+    try {
+      await cancelOffer(offer.id)
+      setRevision((value) => value + 1)
+    } catch (failure) {
+      setError(failure.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   async function pay(offer) {
     if (busyId !== null) return
     if (!keys.current.has(offer.id)) keys.current.set(offer.id, crypto.randomUUID())
@@ -702,6 +731,20 @@ export function ProposalsPanel({ onOrderCreated }) {
       onOrderCreated?.()
     } catch (failure) {
       if (failure.status !== 503) keys.current.delete(offer.id)
+      setError(failure.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function cancel(offer) {
+    if (busyId !== null) return
+    setBusyId(offer.id)
+    setError('')
+    try {
+      await cancelOffer(offer.id)
+      setRevision((value) => value + 1)
+    } catch (failure) {
       setError(failure.message)
     } finally {
       setBusyId(null)
@@ -797,6 +840,7 @@ export function ProposalsPanel({ onOrderCreated }) {
         error={error}
         onDecide={decide}
         onPay={pay}
+        onCancel={cancel}
         onClose={() => {
           setError('')
           setSelection(null)

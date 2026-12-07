@@ -160,12 +160,56 @@ class AchatEtPropositionTest extends TestCase
 
         $this->assertDatabaseHas('propositions_prix', [
             'id' => $offer1['id'],
-            'statut' => 'ACCEPTEE',
+            'statut' => 'CLOTUREE',
         ]);
         $this->assertDatabaseHas('propositions_prix', [
             'id' => $offer2['id'],
             'statut' => 'CLOTUREE',
         ]);
+    }
+
+    public function test_buyer_can_cancel_pending_or_accepted_offer_anytime(): void
+    {
+        Http::fake([
+            'http://catalogue.test/api/internal/v1/annonces/10*' => Http::response([
+                'data' => [
+                    'annonce_id' => 10,
+                    'vendeur_id' => 1,
+                    'type_annonce' => 'OBJET',
+                    'titre' => 'Lampe artisanale',
+                    'prix_unitaire' => '30.00',
+                    'disponible' => true,
+                    'offre_repas_id' => null,
+                    'lieu_retrait_id' => 3,
+                    'zone' => 'Namur',
+                    'commune' => 'Namur',
+                    'code_postal' => '5000',
+                    'adresse' => 'Rue de Fer 12, 5000 Namur',
+                    'limite_achat' => null,
+                    'debut_retrait' => '2030-01-02 17:00:00',
+                    'fin_retrait' => '2030-01-02 18:00:00',
+                ],
+            ]),
+        ]);
+
+        $offer = $this->withToken($this->jetonPour(3, 'Lucas'))
+            ->postJson('/api/v1/propositions', ['annonce_id' => 10, 'montant' => 25])
+            ->assertCreated()
+            ->json('data');
+
+        $this->withToken($this->jetonPour(1))
+            ->patchJson("/api/v1/propositions/{$offer['id']}", ['statut' => 'ACCEPTEE'])
+            ->assertOk();
+
+        // Un autre utilisateur ne peut pas annuler à sa place.
+        $this->withToken($this->jetonPour(4))
+            ->postJson("/api/v1/propositions/{$offer['id']}/annuler")
+            ->assertForbidden();
+
+        $this->withToken($this->jetonPour(3, 'Lucas'))
+            ->postJson("/api/v1/propositions/{$offer['id']}/annuler")
+            ->assertOk()
+            ->assertJsonPath('data.statut', 'CLOTUREE');
     }
 
     public function test_seller_cannot_buy_own_announcement_and_non_seller_cannot_decide_offer(): void

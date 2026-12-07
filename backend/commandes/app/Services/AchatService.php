@@ -101,10 +101,6 @@ class AchatService
             if ($commande->type_annonce === 'OBJET') {
                 PropositionPrix::query()
                     ->where('annonce_id', $commande->annonce_id)
-                    ->when(
-                        $commande->proposition_prix_id !== null,
-                        fn ($query) => $query->where('id', '!=', $commande->proposition_prix_id),
-                    )
                     ->whereIn('statut', ['EN_ATTENTE', 'ACCEPTEE'])
                     ->update([
                         'statut' => 'CLOTUREE',

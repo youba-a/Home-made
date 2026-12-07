@@ -29,3 +29,7 @@ Route::post('/v1/propositions', [PropositionPrixController::class, 'store'])
 Route::patch('/v1/propositions/{proposition}', [PropositionPrixController::class, 'decide'])
     ->whereNumber('proposition')
     ->name('api.v1.propositions.decide');
+
+Route::post('/v1/propositions/{proposition}/annuler', [PropositionPrixController::class, 'cancel'])
+    ->whereNumber('proposition')
+    ->name('api.v1.propositions.cancel');

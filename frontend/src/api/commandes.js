@@ -49,6 +49,9 @@ export const createOffer = (data) =>
 export const decideOffer = (id, statut) =>
   callCommandes(`/api/v1/propositions/${id}`, { method: 'PATCH', body: { statut } })
 
+export const cancelOffer = (id) =>
+  callCommandes(`/api/v1/propositions/${id}/annuler`, { method: 'POST' })
+
 export const getPurchases = () => callCommandes('/api/v1/commandes/achats')
 export const getSales = () => callCommandes('/api/v1/commandes/ventes')
 export const getSentOffers = () => callCommandes('/api/v1/propositions/envoyees')

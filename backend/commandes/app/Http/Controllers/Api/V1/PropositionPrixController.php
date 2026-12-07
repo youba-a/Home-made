@@ -116,4 +116,26 @@ class PropositionPrixController extends Controller
 
         return response()->json(['data' => $cible->fresh()]);
     }
+
+    public function cancel(Request $request, int $proposition): JsonResponse
+    {
+        $acheteur = $this->jetons->authentifier($request);
+
+        $cible = PropositionPrix::query()->findOrFail($proposition);
+
+        if ((int) $cible->acheteur_id !== $acheteur['id']) {
+            abort(403, 'Seul l’auteur de cette proposition peut l’annuler.');
+        }
+
+        if (! in_array($cible->statut, ['EN_ATTENTE', 'ACCEPTEE'], true)) {
+            return response()->json(['message' => 'Cette proposition est déjà refusée ou clôturée.'], 409);
+        }
+
+        $cible->update([
+            'statut' => 'CLOTUREE',
+            'decision_at' => now()->utc(),
+        ]);
+
+        return response()->json(['data' => $cible->fresh()]);
+    }
 }
