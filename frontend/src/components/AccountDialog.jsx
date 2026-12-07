@@ -89,8 +89,22 @@ export function AccountDialog({ open, onClose, user, onUserChange, onOpenSpace }
       {user ? (
         <div className="account-summary">
           <div className="account-identity">
-            <strong>{user.display_name}</strong>
-            <span>{user.email}</span>
+            <span
+              className="account-avatar"
+              aria-hidden="true"
+            >
+              {user.display_name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((word) => Array.from(word)[0])
+                .join('')
+                .toLocaleUpperCase('fr')}
+            </span>
+            <div>
+              <strong>{user.display_name}</strong>
+              <span>{user.email}</span>
+            </div>
           </div>
           <nav
             className="account-menu"
@@ -100,7 +114,9 @@ export function AccountDialog({ open, onClose, user, onUserChange, onOpenSpace }
               <button
                 key={id}
                 className={
-                  id === 'accueil' ? 'button button-primary' : 'button button-secondary'
+                  id === 'accueil'
+                    ? 'button button-primary'
+                    : 'account-menu-tile'
                 }
                 type="button"
                 disabled={pending}
@@ -109,12 +125,13 @@ export function AccountDialog({ open, onClose, user, onUserChange, onOpenSpace }
                   onOpenSpace(id)
                 }}
               >
-                {label}
+                <span>{label}</span>
+                {id !== 'accueil' && <span aria-hidden="true">↗</span>}
               </button>
             ))}
           </nav>
           <button
-            className="account-switch"
+            className="button account-logout-button"
             type="button"
             disabled={pending}
             onClick={disconnect}

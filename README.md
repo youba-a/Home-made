@@ -2,24 +2,26 @@
 
 **Projet académique en cours de développement · 2026–2027**
 
-Home Made est une place de marché locale conçue dans le cadre d’un bachelier en informatique, orientation développement d’applications. Elle permet de découvrir des objets artisanaux et des repas faits maison, puis de consulter leurs conditions de retrait sur rendez-vous. Le service Catalogue fonctionne en local. Le parcours d’achat fait partie des prochaines étapes.
+Home Made est une place de marché locale conçue dans le cadre d’un bachelier en informatique, orientation développement d’applications. Elle permet de découvrir des objets artisanaux et des repas faits maison, de proposer un prix, puis de commander et consulter les conditions de retrait sur rendez-vous.
 
 ## Fonctionnalités réalisées
 
-- Catalogue public de créations et de repas, avec recherche, filtres par type et zone, et pagination.
-- Fiches avec photo, prix, disponibilité et informations publiques de retrait. L’adresse exacte est exclue des réponses publiques.
+- Catalogue public de créations et de repas, avec recherche, filtres par type et zone, et pagination (les annonces vendues ou épuisées disparaissent automatiquement du catalogue public).
+- Fiches avec photo, prix, disponibilité et informations publiques de retrait. L’adresse exacte est exclue des réponses publiques et n’apparaît qu’après confirmation d’achat.
 - Inscription, connexion et déconnexion, avec session Laravel et protection CSRF. Le profil permet de renseigner un prénom, un nom et une commune facultative.
 - Publication et modification d’objets et de repas avec photo, commune et créneau de retrait. Une offre de repas indique aussi les portions et la limite d’achat.
 - Espace **Mes annonces** réservé au vendeur, avec modification et suppression soumises aux règles de propriété et de commande.
+- Parcours complet d’achat et de négociation : commande d’objet unique, commande de portions de repas avec contrôle transactionnel du stock, propositions de prix (envoyer, accepter, refuser, commander au prix accepté), **Mes achats** et **Mes ventes** en cartes produit avec historique des propositions.
 - Interface adaptative pour ordinateur et mobile, avec menu de navigation mobile.
 
 ## Technologies et architecture
 
 | Dossier | Rôle | Technologies |
 | --- | --- | --- |
-| `frontend/` | Interface et appels à l’API | React, JavaScript, Vite, CSS |
-| `backend/` | Service Catalogue, comptes et API REST | PHP 8.3+, Laravel 13, Eloquent |
-| `backend/database/` | Schéma, migrations et données de démonstration | MySQL, SQL |
+| `frontend/` | Interface et appels aux API | React, JavaScript, Vite, CSS, Nginx |
+| `backend/catalogue/` | Service Catalogue, comptes et API REST | PHP 8.3+, Laravel 13, Eloquent |
+| `backend/commandes/` | Service Commandes et propositions de prix | PHP 8.3+, Laravel 13, Eloquent |
+| `backend/catalogue/database/` | Schéma initial, migrations Catalogue et données de démonstration | MySQL, SQL |
 
 En local, React appelle les routes `/api/v1` via le proxy Vite. Laravel valide les requêtes, lit ou écrit dans MySQL et renvoie du JSON. Les photos sont stockées sur le disque public Laravel. MySQL en conserve le chemin.
 
@@ -36,24 +38,27 @@ Prérequis : Docker Desktop en cours d’exécution.
 
 1. Préparer les fichiers d’environnement locaux (ignorés par Git) :
    - Copier `.env.example` vers `.env` à la racine du projet et définir les identifiants MySQL (`MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`).
-   - Copier `backend/.env.example` vers `backend/.env`, définir `DB_HOST=db` avec les mêmes identifiants MySQL, puis générer `APP_KEY`.
+   - Copier `backend/catalogue/.env.example` vers `backend/catalogue/.env` et `backend/commandes/.env.example` vers `backend/commandes/.env`, définir `DB_HOST=db` avec les mêmes identifiants MySQL et un `INTERNAL_API_TOKEN` partagé.
 2. Démarrer l’ensemble des conteneurs depuis la racine du projet :
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Lors d’une première installation (base vide), lancer les migrations et les données de démonstration :
+3. Lors d’une première installation (base vide), lancer les clés, migrations et données de démonstration :
 
 ```bash
 docker compose exec catalogue php artisan key:generate
+docker compose exec commandes php artisan key:generate
 docker compose exec catalogue php artisan migrate
+docker compose exec commandes php artisan migrate
 docker compose exec catalogue php artisan db:seed
 ```
 
 Adresses locales Docker :
 - Application React (via Nginx) : http://localhost:5173
-- API Laravel : http://localhost:8000
+- Service Catalogue (Laravel) : http://localhost:8000
+- Service Commandes (Laravel) : http://localhost:8001
 - phpMyAdmin : http://localhost:8080
 
 Commandes utiles : `docker compose ps` (état), `docker compose stop` (arrêt sans perte de données), `docker compose up -d` (redémarrage). Ne pas utiliser `docker compose down -v`, qui supprime les volumes MySQL et les photos.
@@ -64,7 +69,7 @@ Prérequis : PHP 8.3 ou plus avec les extensions du projet, dont PDO MySQL, Fil
 
 ```bash
 git clone https://github.com/youba-a/Home-made.git
-cd Home-made/backend
+cd Home-made/backend/catalogue
 composer install
 ```
 
@@ -90,13 +95,10 @@ Ouvrir [Home Made en local](http://127.0.0.1:5173). Les détails du démarrage s
 
 ## Vérifications
 
-- Depuis `backend/`, exécuter `php artisan test`. Les tests utilisent SQLite en mémoire et couvrent notamment les comptes, le catalogue et la gestion des annonces.
-- Depuis `frontend/`, exécuter `npm run lint` et `npm run build`.
-- [GitHub Actions](https://github.com/youba-a/Home-made/actions) contient un premier workflow de vérification déclenché sur `main`. Les tests et la compilation sont actuellement lancés en local.
+- Depuis `backend/catalogue/` et `backend/commandes/`, exécuter `php artisan test`. Les tests utilisent SQLite en mémoire et couvrent notamment les comptes, le catalogue, les réservations de stock, les achats et les propositions de prix.
+- Depuis `frontend/`, exécuter `npm run lint`, `npm test -- --run` et `npm run build`.
+- [GitHub Actions](https://github.com/youba-a/Home-made/actions) exécute automatiquement les tests des 3 composants (`catalogue`, `commandes`, `frontend`) et publie les 3 images Docker versionnées sur `ghcr.io`.
 
-## Prochaines étapes
+## Déploiement en ligne
 
-1. Mettre en place le service Laravel **Commandes**.
-2. Développer l’achat simulé, les propositions de prix et les vérifications de stock.
-3. Brancher **Mes achats** et **Mes ventes** sur les commandes réelles du projet.
-4. Préparer le déploiement en ligne de l’environnement Docker.
+- Les trois images (`home-made-catalogue`, `home-made-commandes`, `home-made-frontend`) sont publiées sur GitHub Container Registry (`ghcr.io`) via `.github/workflows/docker-publish.yml`.

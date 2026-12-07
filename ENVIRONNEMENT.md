@@ -9,15 +9,16 @@ docker compose up -d
 ```
 
 Services démarrés :
-- `frontend` (Nginx + build React) : http://localhost:5173 — relaie `/api/` et `/storage/` vers `catalogue`.
+- `frontend` (Nginx + build React) : http://localhost:5173 — relaie `/api/v1/commandes*` et `/api/v1/propositions*` vers `commandes`, et le reste de `/api/` et `/storage/` vers `catalogue`.
 - `catalogue` (Apache + PHP 8.3 + Laravel) : http://localhost:8000.
+- `commandes` (Apache + PHP 8.3 + Laravel) : http://localhost:8001.
 - `db` (MySQL 8.0) : port `3306`, données conservées dans le volume `db_data`.
 - `phpmyadmin` : http://localhost:8080, connecté au service `db`.
 
 Première installation sur un nouveau poste :
 1. Copier `.env.example` vers `.env` à la racine et renseigner les mots de passe MySQL.
-2. Copier `backend/.env.example` vers `backend/.env` avec `DB_HOST=db` et les mêmes identifiants MySQL.
-3. Lancer `docker compose up -d --build`, puis `docker compose exec catalogue php artisan key:generate`, `migrate` et `db:seed`.
+2. Copier `backend/catalogue/.env.example` vers `backend/catalogue/.env` et `backend/commandes/.env.example` vers `backend/commandes/.env` avec `DB_HOST=db`, les mêmes identifiants MySQL et un `INTERNAL_API_TOKEN` commun.
+3. Lancer `docker compose up -d --build`, puis `key:generate`, `migrate` (sur `catalogue` et `commandes`) et `db:seed` (sur `catalogue`).
 
 Pour arrêter sans perdre la base ni les photos : `docker compose stop` (ne jamais lancer `docker compose down -v`). Après modification du code React ou Laravel, reconstruire avec `docker compose up -d --build`.
 
@@ -68,12 +69,13 @@ Sur Windows, le lanceur utilise `.local/php/php.ini` si ce fichier existe. Sur l
 
 ## Organisation actuelle
 
-- `frontend/` : interface React, cartes, fiches et compte.
-- `backend/` : premier service Laravel, Catalogue et comptes.
+- `frontend/` : interface React, cartes, fiches, espace personnel, achats et ventes.
+- `backend/catalogue/` : premier service Laravel, Catalogue et comptes.
+- `backend/commandes/` : deuxième service Laravel, Commandes et propositions de prix.
 - `outils/` : activation de PHP et démarrage local.
 - `.local/php/` : configuration PHP utilisée par les scripts facultatifs.
 
-Une seule base MySQL est utilisée : `home_made_db`. Le cahier prévoit deux services métier Laravel, Catalogue et Commandes. Le service Commandes n’est pas encore créé ; React est leur interface, pas le deuxième service métier.
+Une seule base MySQL est utilisée (`home_made_db`), avec deux tables de suivi de migrations distinctes (`migrations` pour Catalogue et `migrations_commandes` pour Commandes) et aucun lien SQL entre les tables des deux services : ils communiquent par HTTP.
 
 ## Base de données
 

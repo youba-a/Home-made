@@ -303,7 +303,7 @@ export function PublishDialog({ editingId, onClose, onPublished }) {
   return (
     <dialog
       ref={dialogRef}
-      className="account-dialog"
+      className={`account-dialog${editingId ? ' publish-dialog-editing' : ''}`}
       aria-labelledby="publish-title"
       onClose={onClose}
       onCancel={(event) => {

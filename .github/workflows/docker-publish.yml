@@ -11,14 +11,20 @@ permissions:
   packages: write
 
 jobs:
+  verification:
+    uses: ./.github/workflows/main.yml
+
   publish:
+    needs: verification
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: home-made-catalogue
-            context: ./backend
+            context: ./backend/catalogue
+          - name: home-made-commandes
+            context: ./backend/commandes
           - name: home-made-frontend
             context: ./frontend
 

@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { updateProfile } from '../api/auth'
+import { logout, updateProfile } from '../api/auth'
 import { accountSections } from './accountSections'
 import { ProfileFields } from './ProfileFields'
 import { MyAnnouncements } from './MyAnnouncements'
+import { ProposalsPanel, PurchasesPanel, SalesPanel } from './Orders'
 import './MonEspace.css'
 
 const sectionDescriptions = {
   annonces: 'Retrouve les créations et repas que tu publies.',
-  achats: 'Consulte tes commandes et leurs conditions de retrait.',
-  ventes: 'Suis les ventes liées à tes annonces.',
+  achats: 'Retrouve les cartes des produits que tu as achetés et leur adresse de retrait.',
+  ventes: 'Retrouve les cartes des produits que tu as vendus.',
+  propositions: 'Suis tes propositions regroupées par produit, avec leur historique.',
   profil: 'Consulte les informations de ton compte.',
 }
 
@@ -137,7 +139,10 @@ export function MonEspace({
   onDeleted,
   announcementsRevision,
   onEdit,
+  onPurchased,
+  onLogout,
 }) {
+  const [loggingOut, setLoggingOut] = useState(false)
   const current = accountSections.find(({ id }) => id === section)
   const initials = user.display_name
     .trim()
@@ -187,6 +192,22 @@ export function MonEspace({
           onClick={onClose}
         >
           <span aria-hidden="true">←</span> Retour à l’accueil
+        </button>
+        <button
+          className="personal-logout"
+          type="button"
+          disabled={loggingOut}
+          onClick={async () => {
+            setLoggingOut(true)
+            try {
+              await logout()
+              onLogout?.()
+            } finally {
+              setLoggingOut(false)
+            }
+          }}
+        >
+          {loggingOut ? 'Déconnexion…' : 'Se déconnecter'}
         </button>
       </aside>
 
@@ -238,11 +259,11 @@ export function MonEspace({
           />
         )}
 
-        {current.empty && (
-          <div className="personal-panel personal-empty">
-            <p>{current.empty}</p>
-          </div>
-        )}
+        {section === 'achats' && <PurchasesPanel />}
+
+        {section === 'ventes' && <SalesPanel />}
+
+        {section === 'propositions' && <ProposalsPanel onOrderCreated={onPurchased} />}
       </div>
     </section>
   )

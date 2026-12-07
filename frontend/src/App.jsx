@@ -90,8 +90,13 @@ function App() {
           request.zone_id,
         )
           .then((data) => {
-            if (!controller.signal.aborted)
+            if (!controller.signal.aborted) {
+              if (data.data.length === 0 && request.page > 1) {
+                setRequest((previous) => ({ ...previous, page: previous.page - 1 }))
+                return
+              }
               setCatalogue({ request, data: data.data, meta: data.meta, error: '' })
+            }
           })
           .catch((error) => {
             if (!controller.signal.aborted)
@@ -271,6 +276,11 @@ function App() {
               setEditingId(id)
               setPublishOpen(true)
             }}
+            onPurchased={() => {
+              setAnnouncementsRevision((revision) => revision + 1)
+              setRequest((previous) => ({ ...previous }))
+            }}
+            onLogout={() => updateUser(null)}
           />
         </main>
       )}
@@ -609,6 +619,10 @@ function App() {
         onClose={() => setSelectedProduct(null)}
         user={user}
         onConnect={openAccount}
+        onPurchased={() => {
+          setAnnouncementsRevision((revision) => revision + 1)
+          setRequest((previous) => ({ ...previous }))
+        }}
       />
       <AccountDialog
         open={accountOpen}

@@ -3,6 +3,7 @@ name: Home Made - Première CI
 on:
   push:
     branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 jobs:
@@ -21,18 +22,32 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Installer les dépendances Laravel
-        working-directory: backend
+      - name: Installer les dépendances Catalogue
+        working-directory: backend/catalogue
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Préparer la configuration Laravel
-        working-directory: backend
+      - name: Préparer la configuration Catalogue
+        working-directory: backend/catalogue
         run: |
           cp .env.example .env
           php artisan key:generate --no-interaction
 
-      - name: Exécuter les tests Laravel
-        working-directory: backend
+      - name: Exécuter les tests Catalogue
+        working-directory: backend/catalogue
+        run: php artisan test --compact
+
+      - name: Installer les dépendances Commandes
+        working-directory: backend/commandes
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Préparer la configuration Commandes
+        working-directory: backend/commandes
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Exécuter les tests Commandes
+        working-directory: backend/commandes
         run: php artisan test --compact
 
       - name: Préparer Node.js

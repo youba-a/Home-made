@@ -1,13 +1,13 @@
 import { formatPrice } from '../utils/formatPrice'
 
-export function ProductImage({ product }) {
+export function ProductImage({ product, eager = false }) {
   return (
     <img
       key={product.image_url}
       className="product-image"
       src={product.image_url}
       alt={product.titre}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       width="600"
       height="400"
       onError={(event) => {

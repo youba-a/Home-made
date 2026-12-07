@@ -1,16 +1,19 @@
 .personal-space {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   align-items: start;
-  gap: clamp(20px, 4vw, 54px);
-  padding-block: 24px 60px;
+  gap: clamp(20px, 3.5vw, 44px);
+  padding-block: 24px 64px;
 }
 
 .personal-sidebar {
-  padding: 10px;
+  position: sticky;
+  top: 20px;
+  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: #fff;
+  box-shadow: 0 4px 18px #263b260d;
 }
 
 .personal-sidebar nav {
@@ -23,15 +26,20 @@
 }
 
 .personal-nav-link,
-.personal-back {
+.personal-back,
+.personal-logout {
   min-height: 44px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
-  padding: 8px 12px;
+  padding: 9px 14px;
   text-align: left;
   font-size: 14px;
+  font-weight: 500;
   color: var(--forest);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .personal-nav-link:hover,
@@ -41,18 +49,39 @@
 
 .personal-nav-link[aria-current] {
   background: #e5eddf;
+  color: var(--forest);
   font-weight: 700;
 }
 
 .personal-back {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--forest);
+}
+
+.personal-logout {
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.personal-logout:hover,
+.personal-logout:focus-visible {
+  border-color: #e7bdb6;
+  background: #fbe4e0;
+  color: #8b2416;
 }
 
 .personal-heading {
-  padding: clamp(20px, 4vw, 42px);
-  border-radius: 14px;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 16px;
   background: #e9eee3;
   color: var(--forest);
   overflow-wrap: anywhere;
@@ -61,27 +90,28 @@
 .personal-heading h1 {
   margin: 0;
   font:
-    500 clamp(34px, 5vw, 58px)/1.05 Georgia,
+    500 clamp(26px, 3.6vw, 38px)/1.12 Georgia,
     serif;
 }
 
 .personal-heading p {
-  margin: 10px 0 0;
-  font-size: 17px;
+  margin: 8px 0 0;
+  color: var(--forest);
+  font-size: 15px;
 }
 
 .personal-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
 }
 
 .personal-announcements {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-  gap: 14px;
-  margin-top: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 18px;
+  margin-top: 20px;
 }
 
 .personal-announcement {
@@ -138,23 +168,31 @@
 .personal-card,
 .personal-panel {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fff;
-  padding: clamp(16px, 3vw, 26px);
+  padding: clamp(18px, 3vw, 26px);
+  box-shadow: 0 3px 12px #263b260c;
 }
 
 .personal-card {
   position: relative;
   display: grid;
   gap: 8px;
-  padding-right: 42px;
+  padding-right: 44px;
   color: var(--forest);
   text-align: left;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
 }
 
 .personal-card:hover {
   border-color: #9bae92;
   background: #f5f7f1;
+  box-shadow: 0 7px 20px #263b261a;
+  transform: translateY(-2px);
 }
 
 .personal-card strong,
@@ -248,6 +286,155 @@
   overflow-wrap: anywhere;
 }
 
+.order-heading {
+  margin: 22px 0 10px;
+  font:
+    500 20px/1.2 Georgia,
+    serif;
+  color: var(--forest);
+}
+
+.order-heading:first-of-type {
+  margin-top: 0;
+}
+
+.transaction-chip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e9f1e7f2;
+  color: #275339;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.transaction-chip.order-echouee {
+  background: #f5eadef5;
+  color: #7a4a2d;
+}
+
+.product-content > p.transaction-card-address {
+  display: block;
+  min-height: 0;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #eff4eb;
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 600;
+  overflow: visible;
+}
+
+.offer-card-actions {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eff0e7;
+}
+
+.offer-card-actions .button {
+  width: 100%;
+}
+
+.order-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.order-status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e9f1e7;
+  color: #275339;
+  font-size: 12px;
+}
+
+.proposal-shortcut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proposal-shortcut p {
+  margin: 0;
+  color: var(--forest);
+  font-size: 14px;
+}
+
+.proposal-shortcut .button {
+  width: auto;
+}
+
+.proposals-space {
+  display: grid;
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.proposals-section .personal-panel {
+  margin-top: 10px;
+}
+
+.proposals-section .personal-announcements {
+  margin-top: 10px;
+}
+
+.offer-history-box {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8f9f4;
+}
+
+.offer-history-box h3 {
+  margin: 0 0 10px;
+  font:
+    600 15px/1.3 Georgia,
+    serif;
+  color: var(--forest);
+}
+
+.offer-history-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.offer-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.offer-history-list li {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.offer-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.offer-history-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 @media (max-width: 720px) {
   .personal-space {
     grid-template-columns: minmax(0, 1fr);
@@ -260,6 +447,7 @@
   }
 
   .personal-sidebar {
+    position: static;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;

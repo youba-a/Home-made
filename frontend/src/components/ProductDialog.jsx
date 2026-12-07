@@ -3,6 +3,7 @@ import { getAnnonce } from '../api/annonces'
 import { formatPrice } from '../utils/formatPrice'
 import { formatDate } from '../utils/formatDate'
 import { ProductImage } from './ProductCard'
+import { PurchasePanel } from './PurchasePanel'
 
 function Pickup({ place, start, end }) {
   return (
@@ -27,7 +28,7 @@ function Pickup({ place, start, end }) {
   )
 }
 
-export function ProductDialog({ product, onClose, user, onConnect }) {
+export function ProductDialog({ product, onClose, user, onConnect, onPurchased }) {
   const dialogRef = useRef(null)
   const [result, setResult] = useState({ id: null, data: null, error: '' })
   const productId = product?.id
@@ -54,6 +55,9 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
   }, [productId])
 
   const detail = ready && result.data ? result.data : product
+  const hasDetails = Boolean(
+    detail && ('retrait' in detail || Array.isArray(detail.offres_repas)),
+  )
 
   return (
     <dialog
@@ -78,7 +82,10 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
           >
             ×
           </button>
-          <ProductImage product={detail} />
+          <ProductImage
+            product={detail}
+            eager
+          />
           <div className="dialog-content">
             <span className="eyebrow">
               {detail.type === 'REPAS' ? 'Un repas fait maison' : 'Une création unique'}
@@ -89,8 +96,10 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
               {detail.type === 'REPAS' && <small> / portion</small>}
             </p>
             <p>{detail.description}</p>
-            {!ready && <p role="status">Chargement des conditions de retrait…</p>}
-            {ready && result.error && (
+            {!hasDetails && !ready && (
+              <p role="status">Chargement des conditions de retrait…</p>
+            )}
+            {!hasDetails && ready && result.error && (
               <p
                 className="form-error"
                 role="alert"
@@ -98,11 +107,13 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
                 {result.error}
               </p>
             )}
-            {ready && result.data && (
+            {hasDetails && (
               <>
-                <p className="seller-name">
-                  Proposé par <strong>{detail.vendeur?.nom}</strong>
-                </p>
+                {detail.vendeur?.nom && (
+                  <p className="seller-name">
+                    Proposé par <strong>{detail.vendeur.nom}</strong>
+                  </p>
+                )}
                 <span
                   className={`availability-chip ${detail.disponible ? 'available' : 'unavailable'}`}
                 >
@@ -116,7 +127,7 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
                   />
                 )}
                 {detail.type === 'REPAS' &&
-                  detail.offres_repas.map((offer) => (
+                  (detail.offres_repas ?? []).map((offer) => (
                     <div
                       className="meal-offer"
                       key={offer.id}
@@ -136,7 +147,7 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
                       </p>
                     </div>
                   ))}
-                {detail.type === 'REPAS' && detail.offres_repas.length === 0 && (
+                {detail.type === 'REPAS' && (detail.offres_repas ?? []).length === 0 && (
                   <p>Aucune offre publiée pour ce plat.</p>
                 )}
                 <p className="privacy-note">
@@ -146,15 +157,13 @@ export function ProductDialog({ product, onClose, user, onConnect }) {
               </>
             )}
             <div className="dialog-actions">
-              {!user && (
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={onConnect}
-                >
-                  Se connecter
-                </button>
-              )}
+              <PurchasePanel
+                key={productId}
+                product={detail}
+                user={user}
+                onConnect={onConnect}
+                onPurchased={onPurchased}
+              />
               <button
                 className="button button-secondary"
                 type="button"
