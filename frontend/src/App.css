@@ -810,7 +810,7 @@
   background: var(--paper);
 }
 .publish-dialog-editing {
-  min-height: min(680px, calc(100dvh - 40px));
+  height: min(860px, calc(100dvh - 40px));
 }
 .account-dialog h2 {
   margin: 12px 0 18px;

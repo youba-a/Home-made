@@ -122,12 +122,37 @@ it('affiche les produits vendus en cartes dans Mes ventes', async () => {
   expect(screen.getByText('Vendu à Camille Martin')).toBeTruthy()
 })
 
-it('regroupe les propositions par produit sur une seule carte et ouvre son historique au clic', async () => {
+it('regroupe les propositions par produit sur une seule carte et par acheteur au clic', async () => {
   getReceivedOffers.mockResolvedValueOnce([
-    { id: 12, annonce_id: 2, montant: '14.00', statut: 'EN_ATTENTE' },
-    { id: 11, annonce_id: 2, montant: '10.00', statut: 'REFUSEE' },
+    {
+      id: 12,
+      annonce_id: 2,
+      acheteur_id: 3,
+      acheteur_nom: 'Camille Martin',
+      montant: '14.00',
+      statut: 'EN_ATTENTE',
+    },
+    {
+      id: 11,
+      annonce_id: 2,
+      acheteur_id: 3,
+      acheteur_nom: 'Camille Martin',
+      montant: '10.00',
+      statut: 'REFUSEE',
+    },
+    {
+      id: 13,
+      annonce_id: 2,
+      acheteur_id: 4,
+      acheteur_nom: 'Paul Dupont',
+      montant: '15.00',
+      statut: 'EN_ATTENTE',
+    },
+    { id: 10, annonce_id: 9, montant: '15.00', statut: 'CLOTUREE' },
   ])
   getSentOffers.mockResolvedValueOnce([])
+  getSales.mockResolvedValueOnce([{ id: 5, annonce_id: 9, statut: 'CONFIRMEE' }])
+  getPurchases.mockResolvedValueOnce([])
   getAnnonce.mockResolvedValueOnce({
     id: 2,
     type: 'OBJET',
@@ -144,7 +169,7 @@ it('regroupe les propositions par produit sur une seule carte et ouvre son histo
 
   const cards = await screen.findAllByRole('heading', { name: 'Sac cousu main' })
   expect(cards).toHaveLength(1)
-  expect(screen.getByText('2 propositions')).toBeTruthy()
+  expect(screen.getByText('3 propositions')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Accepter' })).toBeNull()
 
   await user.click(
@@ -154,8 +179,10 @@ it('regroupe les propositions par produit sur une seule carte et ouvre son histo
   expect(
     screen.getByRole('heading', { name: 'Historique des propositions sur ce produit' }),
   ).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Accepter' })).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Refuser' })).toBeTruthy()
+  expect(screen.getByText('Camille Martin')).toBeTruthy()
+  expect(screen.getByText('Paul Dupont')).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: 'Accepter' })).toHaveLength(2)
+  expect(screen.getAllByRole('button', { name: 'Refuser' })).toHaveLength(2)
 })
 
 it('permet à l’acheteur de commander ou d’annuler une proposition acceptée', async () => {
@@ -163,6 +190,8 @@ it('permet à l’acheteur de commander ou d’annuler une proposition acceptée
   getSentOffers.mockResolvedValueOnce([
     { id: 15, annonce_id: 4, montant: '19.00', statut: 'ACCEPTEE' },
   ])
+  getSales.mockResolvedValueOnce([])
+  getPurchases.mockResolvedValueOnce([])
   getAnnonce.mockResolvedValueOnce({
     id: 4,
     type: 'OBJET',

@@ -430,6 +430,25 @@
   gap: 8px;
 }
 
+.offer-buyer-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.offer-buyer-box {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.offer-buyer-name {
+  margin: 0 0 10px;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .offer-history-list li:first-child {
   padding-top: 0;
   border-top: 0;

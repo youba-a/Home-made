@@ -103,6 +103,22 @@ function pickSummaryOffer(offers) {
   )
 }
 
+function groupOffersByBuyer(offers) {
+  const grouped = new Map()
+  for (const offer of offers) {
+    const buyerId = offer.acheteur_id ?? 0
+    if (!grouped.has(buyerId)) {
+      grouped.set(buyerId, {
+        buyerId,
+        buyerName: offer.acheteur_nom || `Acheteur n°${buyerId}`,
+        offers: [],
+      })
+    }
+    grouped.get(buyerId).offers.push(offer)
+  }
+  return Array.from(grouped.values())
+}
+
 function OrderProductCard({ order, product, offerCount, role, onSelect }) {
   const cardProduct = buildFallbackProduct(order, product)
   const isMeal = cardProduct.type === 'REPAS'
@@ -269,6 +285,9 @@ function TransactionDialog({ order, product, offers, role, onClose }) {
                       <div className="offer-history-row">
                         <span>
                           Offre de <strong>{formatPrice(offer.montant)}</strong>
+                          {role === 'vente' && offer.acheteur_nom && (
+                            <> · {offer.acheteur_nom}</>
+                          )}
                         </span>
                         <span className="order-status">
                           {offerStatus[offer.statut] ?? offer.statut}
@@ -436,39 +455,64 @@ function ProposalDialog({
 
             <div className="offer-history-box">
               <h3>Historique des propositions sur ce produit</h3>
-              <ul className="offer-history-list">
-                {offers.map((offer) => (
-                  <li key={offer.id}>
-                    <div className="offer-history-row">
-                      <span>
-                        Offre de <strong>{formatPrice(offer.montant)}</strong>
-                      </span>
-                      <span className="order-status">
-                        {offerStatus[offer.statut] ?? offer.statut}
-                      </span>
+              {selection.role === 'recue' ? (
+                <div className="offer-buyer-groups">
+                  {groupOffersByBuyer(offers).map((buyerGroup) => (
+                    <div
+                      className="offer-buyer-box"
+                      key={buyerGroup.buyerId}
+                    >
+                      <p className="offer-buyer-name">{buyerGroup.buyerName}</p>
+                      <ul className="offer-history-list">
+                        {buyerGroup.offers.map((offer) => (
+                          <li key={offer.id}>
+                            <div className="offer-history-row">
+                              <span>
+                                Offre de <strong>{formatPrice(offer.montant)}</strong>
+                              </span>
+                              <span className="order-status">
+                                {offerStatus[offer.statut] ?? offer.statut}
+                              </span>
+                            </div>
+                            {offer.statut === 'EN_ATTENTE' && (
+                              <div className="order-actions">
+                                <button
+                                  className="button button-primary"
+                                  type="button"
+                                  disabled={busyId !== null}
+                                  onClick={() => onDecide(offer, 'ACCEPTEE')}
+                                >
+                                  Accepter
+                                </button>
+                                <button
+                                  className="button button-secondary"
+                                  type="button"
+                                  disabled={busyId !== null}
+                                  onClick={() => onDecide(offer, 'REFUSEE')}
+                                >
+                                  Refuser
+                                </button>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    {selection.role === 'recue' && offer.statut === 'EN_ATTENTE' && (
-                      <div className="order-actions">
-                        <button
-                          className="button button-primary"
-                          type="button"
-                          disabled={busyId !== null}
-                          onClick={() => onDecide(offer, 'ACCEPTEE')}
-                        >
-                          Accepter
-                        </button>
-                        <button
-                          className="button button-secondary"
-                          type="button"
-                          disabled={busyId !== null}
-                          onClick={() => onDecide(offer, 'REFUSEE')}
-                        >
-                          Refuser
-                        </button>
+                  ))}
+                </div>
+              ) : (
+                <ul className="offer-history-list">
+                  {offers.map((offer) => (
+                    <li key={offer.id}>
+                      <div className="offer-history-row">
+                        <span>
+                          Offre de <strong>{formatPrice(offer.montant)}</strong>
+                        </span>
+                        <span className="order-status">
+                          {offerStatus[offer.statut] ?? offer.statut}
+                        </span>
                       </div>
-                    )}
-                    {selection.role === 'envoyee' &&
-                      (offer.statut === 'EN_ATTENTE' || offer.statut === 'ACCEPTEE') && (
+                      {(offer.statut === 'EN_ATTENTE' || offer.statut === 'ACCEPTEE') && (
                         <div className="order-actions">
                           {offer.statut === 'ACCEPTEE' && (
                             <button
@@ -492,9 +536,10 @@ function ProposalDialog({
                           </button>
                         </div>
                       )}
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="dialog-actions">
@@ -678,7 +723,7 @@ export function ProposalsPanel({ onOrderCreated }) {
     products,
     error: loadError,
   } = useRemoteWithProducts(
-    () => [getReceivedOffers(), getSentOffers()],
+    () => [getReceivedOffers(), getSentOffers(), getSales(), getPurchases()],
     ([received, sent]) => [
       ...received.map((offer) => offer.annonce_id),
       ...sent.map((offer) => offer.annonce_id),
@@ -773,9 +818,19 @@ export function ProposalsPanel({ onOrderCreated }) {
     )
   }
 
-  const [received, sent] = data
-  const receivedGroups = groupOffersByAnnonce(received)
-  const sentGroups = groupOffersByAnnonce(sent)
+  const [received, sent, sales, purchases] = data
+  const soldAnnonceIds = new Set(sales.map((sale) => sale.annonce_id))
+  const boughtAnnonceIds = new Set(
+    purchases
+      .filter((order) => order.statut === 'CONFIRMEE')
+      .map((order) => order.annonce_id),
+  )
+  const receivedGroups = groupOffersByAnnonce(
+    received.filter((offer) => !soldAnnonceIds.has(offer.annonce_id)),
+  )
+  const sentGroups = groupOffersByAnnonce(
+    sent.filter((offer) => !boughtAnnonceIds.has(offer.annonce_id)),
+  )
   const activeOffers = selection
     ? (selection.role === 'recue' ? received : sent).filter(
         (offer) => offer.annonce_id === selection.annonceId,
