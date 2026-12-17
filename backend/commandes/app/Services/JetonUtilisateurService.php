@@ -4,6 +4,10 @@ namespace App\Services;
 
 use Illuminate\Http\Request;
 
+/**
+ * Authentification inter-services : vérifie le jeton Bearer signé (HMAC)
+ * émis par Catalogue et renvoie l'identifiant et le nom de l'utilisateur.
+ */
 class JetonUtilisateurService
 {
     /**

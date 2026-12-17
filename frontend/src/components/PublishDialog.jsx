@@ -274,6 +274,7 @@ export function PublishDialog({ editingId, onClose, onPublished }) {
   const [initial, setInitial] = useState(null)
   const [loadError, setLoadError] = useState('')
   const type = editingId ? initial?.type : selectedType
+  const ready = !editingId || Boolean(initial) || Boolean(loadError)
 
   useEffect(() => {
     if (!editingId) return
@@ -288,9 +289,11 @@ export function PublishDialog({ editingId, onClose, onPublished }) {
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog.open) dialog.showModal()
-    titleRef.current.focus()
-  }, [type])
+    if (ready && !dialog.open) {
+      dialog.showModal()
+      titleRef.current?.focus()
+    }
+  }, [ready, type])
 
   const title = editingId
     ? 'Modifier l’annonce'
@@ -303,7 +306,7 @@ export function PublishDialog({ editingId, onClose, onPublished }) {
   return (
     <dialog
       ref={dialogRef}
-      className={`account-dialog${editingId ? ' publish-dialog-editing' : ''}`}
+      className="account-dialog"
       aria-labelledby="publish-title"
       onClose={onClose}
       onCancel={(event) => {

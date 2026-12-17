@@ -1,4 +1,5 @@
 <?php
+    //
 
 namespace App\Services;
 
@@ -9,6 +10,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
+/**
+ * Confirmation de commande : crée la commande (EN_COURS), réserve le stock
+ * auprès de Catalogue, révèle l'adresse si confirmée et clôture les offres.
+ */
 class AchatService
 {
     public function __construct(

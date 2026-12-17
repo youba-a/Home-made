@@ -15,16 +15,65 @@ JOIN annonces a ON a.id = o.annonce_id
 JOIN users u ON u.id = a.vendeur_id
 SET o.est_active = FALSE
 WHERE o.limite_achat <= UTC_TIMESTAMP()
+    AND a.titre <> 'Brownie au chocolat'
     AND u.email IN ('vendeur.demo@example.test', 'atelier.demo@example.test', 'cuisine.demo@example.test');
 
--- Reporter les créneaux expirés des objets fictifs non vendus.
+-- Dates variées pour les démonstrations de janvier 2027 :
+-- - 2 annonces expirées (Bougie artisanale, Brownie au chocolat) pour tester le blocage hors délai
+-- - 1 objet jusqu'au 5 janvier 2027 (Sac cousu main)
+-- - 1 repas à acheter avant le 10 janvier 2027 (Couscous maison)
+-- - La majorité entre le 18 et le 31 janvier 2027
+UPDATE offres_repas o
+JOIN annonces a ON a.id = o.annonce_id
+JOIN users u ON u.id = a.vendeur_id
+SET o.est_active = TRUE,
+    o.limite_achat = CASE a.titre
+        WHEN 'Brownie au chocolat' THEN '2026-12-01 15:00:00'
+        WHEN 'Couscous maison' THEN '2027-01-10 15:00:00'
+        WHEN 'Lasagnes maison' THEN '2027-01-18 15:00:00'
+        WHEN 'Tarte aux légumes' THEN '2027-01-22 15:00:00'
+        WHEN 'Soupe au potiron' THEN '2027-01-25 15:00:00'
+        ELSE '2027-01-31 15:00:00'
+    END,
+    o.debut_retrait = CASE a.titre
+        WHEN 'Brownie au chocolat' THEN '2026-12-01 17:00:00'
+        WHEN 'Couscous maison' THEN '2027-01-10 17:00:00'
+        WHEN 'Lasagnes maison' THEN '2027-01-18 17:00:00'
+        WHEN 'Tarte aux légumes' THEN '2027-01-22 17:00:00'
+        WHEN 'Soupe au potiron' THEN '2027-01-25 17:00:00'
+        ELSE '2027-01-31 17:00:00'
+    END,
+    o.fin_retrait = CASE a.titre
+        WHEN 'Brownie au chocolat' THEN '2026-12-01 18:00:00'
+        WHEN 'Couscous maison' THEN '2027-01-10 18:00:00'
+        WHEN 'Lasagnes maison' THEN '2027-01-18 18:00:00'
+        WHEN 'Tarte aux légumes' THEN '2027-01-22 18:00:00'
+        WHEN 'Soupe au potiron' THEN '2027-01-25 18:00:00'
+        ELSE '2027-01-31 18:00:00'
+    END
+WHERE o.est_active = TRUE
+    AND u.email IN ('vendeur.demo@example.test', 'atelier.demo@example.test', 'cuisine.demo@example.test');
+
 UPDATE annonces a
 JOIN users u ON u.id = a.vendeur_id
-SET a.debut_retrait = TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL 2 DAY), '17:00:00'),
-    a.fin_retrait = TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL 2 DAY), '18:00:00')
+SET a.debut_retrait = CASE a.titre
+        WHEN 'Bougie artisanale' THEN '2026-12-01 17:00:00'
+        WHEN 'Sac cousu main' THEN '2027-01-05 17:00:00'
+        WHEN 'Vase en céramique' THEN '2027-01-18 17:00:00'
+        WHEN 'Bracelet de perles' THEN '2027-01-22 17:00:00'
+        WHEN 'Carnet relié main' THEN '2027-01-25 17:00:00'
+        ELSE '2027-01-31 17:00:00'
+    END,
+    a.fin_retrait = CASE a.titre
+        WHEN 'Bougie artisanale' THEN '2026-12-01 18:00:00'
+        WHEN 'Sac cousu main' THEN '2027-01-05 18:00:00'
+        WHEN 'Vase en céramique' THEN '2027-01-18 18:00:00'
+        WHEN 'Bracelet de perles' THEN '2027-01-22 18:00:00'
+        WHEN 'Carnet relié main' THEN '2027-01-25 18:00:00'
+        ELSE '2027-01-31 18:00:00'
+    END
 WHERE a.type = 'OBJET'
     AND a.etat_objet = 'DISPONIBLE'
-    AND a.debut_retrait <= UTC_TIMESTAMP()
     AND u.email IN ('vendeur.demo@example.test', 'atelier.demo@example.test', 'cuisine.demo@example.test');
 
 -- 1. Vendeur fictif ; mot de passe initial : DemoHomeMade2026! (haché ci-dessous).
@@ -113,8 +162,8 @@ WHERE NOT EXISTS (SELECT 1 FROM repas WHERE annonce_id = @demo_lasagnes_annonce)
 SET @demo_couscous_repas = (SELECT id FROM repas WHERE annonce_id = @demo_couscous_annonce);
 SET @demo_lasagnes_repas = (SELECT id FROM repas WHERE annonce_id = @demo_lasagnes_annonce);
 
--- 5. Retrait après-demain, de 17 h à 18 h UTC ; validation avant 15 h UTC.
-SET @demo_debut = TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL 2 DAY), '17:00:00');
+-- 5. Retrait au 31 janvier 2027 (ou après-demain si dépassé), de 17 h à 18 h UTC ; validation avant 15 h UTC.
+SET @demo_debut = GREATEST(TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL 2 DAY), '17:00:00'), '2027-01-31 17:00:00');
 SET @demo_fin = DATE_ADD(@demo_debut, INTERVAL 1 HOUR);
 SET @demo_limite = DATE_SUB(@demo_debut, INTERVAL 2 HOUR);
 

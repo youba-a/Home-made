@@ -7,6 +7,10 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
+/**
+ * Client HTTP vers Catalogue : lit la fiche d'une annonce et demande
+ * la réservation du stock en s'authentifiant avec X-Internal-Token.
+ */
 class CatalogueClient
 {
     /**
