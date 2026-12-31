@@ -79,7 +79,7 @@ Une seule base MySQL est utilisée (`home_made_db`), avec deux tables de suivi d
 
 ## Base de données
 
-La connexion est définie dans `backend/.env` :
+La connexion est définie dans `backend/catalogue/.env` et `backend/commandes/.env` :
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -90,23 +90,24 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-`backend/config/database.php` lit ces valeurs. Les dates sont enregistrées en UTC et affichées en heure belge.
+`backend/catalogue/config/database.php` et `backend/commandes/config/database.php` lisent ces valeurs. Les dates sont enregistrées en UTC et affichées en heure belge.
 
-- `backend/database/home_made.sql` : structure initiale lue par la première migration. Pour une base à jour, exécuter `php artisan migrate` avant de charger les données de démonstration.
-- `backend/database/migrations/2026_11_12_143135_prepare_home_made_database.php` : installation des tables manquantes et adaptation de l’ancienne structure. Déjà appliquée localement ; elle conserve les produits.
-- `backend/database/donnees_demo.sql` : exemples avec photos ; réexécutable sans dupliquer les annonces.
-- `backend/database/seeders/DatabaseSeeder.php` : permet de charger ces mêmes exemples avec `php artisan db:seed`.
+- `backend/catalogue/database/home_made.sql` : structure initiale lue par la première migration. Pour une base à jour, exécuter `php artisan migrate` avant de charger les données de démonstration.
+- `backend/catalogue/database/migrations/2026_11_12_143135_prepare_home_made_database.php` : installation des tables manquantes et adaptation de l’ancienne structure.
+- `backend/commandes/database/migrations/` : migrations des tables `propositions_prix` et `commandes` (suivies dans `migrations_commandes`).
+- `backend/catalogue/database/donnees_demo.sql` : exemples avec photos ; réexécutable sans dupliquer les annonces.
+- `backend/catalogue/database/seeders/DatabaseSeeder.php` : permet de charger ces mêmes exemples avec `php artisan db:seed`.
 
 Les dix tables métier sont réparties ainsi :
 
-| Responsable prévu | Tables |
+| Service responsable | Tables |
 | --- | --- |
 | Catalogue | `users`, `zones`, `communes`, `lieux_retrait`, `annonces`, `repas`, `offres_repas`, `operations_disponibilite` |
 | Commandes | `propositions_prix`, `commandes` |
 
-La table technique `migrations` mémorise les migrations exécutées. Aucun lien SQL entre les deux services métier : leurs futures API devront vérifier ces références.
+Les tables techniques `migrations` (Catalogue) et `migrations_commandes` (Commandes) mémorisent les migrations exécutées. Aucun lien SQL entre les deux services métier : leurs API communiquent par HTTP.
 
-Pour une installation vide, après avoir créé la base et renseigné `.env`, depuis `backend` :
+Pour une installation vide, après avoir créé la base et renseigné `.env`, depuis `backend/catalogue` (puis `migrate` dans `backend/commandes`) :
 
 ```powershell
 php artisan migrate
@@ -120,7 +121,7 @@ Les exemples contiennent 18 annonces, dont 10 objets et 8 repas, et trois vendeu
 
 ## Photos
 
-Les fichiers se trouvent dans `backend/storage/app/public/produits/`. Le champ `annonces.image` conserve leur chemin, par exemple `/storage/produits/demo-bougie.jpg`. Le lien `backend/public/storage` les rend accessibles ; il pointe vers les mêmes fichiers et ne les duplique pas.
+Les fichiers se trouvent dans `backend/catalogue/storage/app/public/produits/`. Le champ `annonces.image` conserve leur chemin, par exemple `/storage/produits/demo-bougie.jpg`. Le lien `backend/catalogue/public/storage` les rend accessibles ; il pointe vers les mêmes fichiers et ne les duplique pas.
 
 La publication permet d’envoyer une photo pour un objet ou un repas. En modification, le formulaire permet de conserver la photo actuelle ou de la remplacer.
 
@@ -128,9 +129,9 @@ La publication permet d’envoyer une photo pour un objet ou un repas. En modifi
 
 1. `frontend/src/App.jsx` charge la liste et mémorise les filtres.
 2. `frontend/src/api/annonces.js` envoie une demande avec `fetch`.
-3. `backend/routes/api.php` associe l’adresse au contrôleur.
-4. `backend/app/Http/Controllers/Api/V1/AnnonceController.php` utilise le modèle `Annonce` pour lire MySQL.
-5. Les ressources de `backend/app/Http/Resources/` choisissent les données publiques à renvoyer.
+3. `backend/catalogue/routes/api.php` associe l’adresse au contrôleur.
+4. `backend/catalogue/app/Http/Controllers/Api/V1/AnnonceController.php` utilise le modèle `Annonce` pour lire MySQL.
+5. Les ressources de `backend/catalogue/app/Http/Resources/` choisissent les données publiques à renvoyer.
 6. `ProductCard.jsx` affiche les cartes ; `ProductDialog.jsx` demande le détail réel à l’API.
 
 Adresses de lecture :
@@ -158,7 +159,7 @@ npm.cmd run build
 ```
 
 ```powershell
-# Dans backend
+# Dans backend/catalogue puis backend/commandes
 php artisan test --compact
 ```
 

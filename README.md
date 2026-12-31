@@ -101,4 +101,5 @@ Ouvrir [Home Made en local](http://127.0.0.1:5173). Les détails du démarrage s
 
 ## Déploiement en ligne
 
+- Site accessible en HTTPS : https://home-made-frontend-0-2-0.onrender.com
 - Les trois images (`home-made-catalogue`, `home-made-commandes`, `home-made-frontend`) sont publiées sur GitHub Container Registry (`ghcr.io`) via `.github/workflows/docker-publish.yml`.
